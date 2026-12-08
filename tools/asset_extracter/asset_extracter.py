@@ -22,7 +22,8 @@ import dialog_parsor
 #################
 
 ASSET_TABLE_START_INDEX:int = 0x5188
-ASSET_TABLE_END_INDEX:int = 0xCD5C
+EXTERNAL_LEVEL_TEXTURES_START_INDEX:int = 0xCD60
+EXTERNAL_LEVEL_TEXTURES_ASSET_ID_START:int = 0x1EF6
 ASSET_START_ADDRESS:int = 0x12B24
 ASSET_TABLE_ASSET_BYTE_LENGTH:int = 4
 
@@ -32,7 +33,7 @@ ASSETS_FILE_PATH:str = Path(__file__).resolve().parent.parent.parent / "assets"
 class AssetTypes(IntEnum):
     ASSET_TYPE_0_MODEL = 0
     ASSET_TYPE_1_UNUSED = auto()
-    ASSET_TYPE_2_UNKNOWN = auto()
+    ASSET_TYPE_2_UI_HUD_IMAGES = auto()
     ASSET_TYPE_3_DIALOG = auto()
     ASSET_TYPE_4_BLANK = auto()
     ASSET_TYPE_5_UNUSED = auto()
@@ -70,6 +71,11 @@ def set_up_folders(remove_old_files:bool=True):
         if(remove_old_files):
             for file in Path(folder_path).iterdir():
                 file.unlink()
+    folder_path:str = f"{ASSETS_FILE_PATH}/EXTERNAL_LEVEL_TEXTURES/"
+    os.makedirs(folder_path, exist_ok=True)
+    if(remove_old_files):
+        for file in Path(folder_path).iterdir():
+            file.unlink()
 
 def read_file_bytearray(start_index:int, byte_count:int):
     return base_rom[start_index : start_index + byte_count]
@@ -160,21 +166,27 @@ def extract_asset(asset_id:int, unpacking_address:int):
     file_path:str = \
         f"{ASSETS_FILE_PATH}/{asset_type.name}/" + \
         f"{convert_int_to_hex_str(asset_id, 2)[2:]}.bin"
+    if(asset_id >= EXTERNAL_LEVEL_TEXTURES_ASSET_ID_START):
+        file_path:str = \
+            f"{ASSETS_FILE_PATH}/EXTERNAL_LEVEL_TEXTURES/" + \
+            f"{convert_int_to_hex_str(asset_id, 2)[2:]}.bin"
     print(f"Writing file to '{file_path}'")
     with open(file_path, "wb+") as asset_file:
         asset_file.write(file_bytes)
+    if(asset_id >= EXTERNAL_LEVEL_TEXTURES_ASSET_ID_START):
+        return
     if(asset_type == AssetTypes.ASSET_TYPE_3_DIALOG):
         parse_dialog_file(file_bytes, asset_id)
 
 def parse_dialog_file(file_bytes:bytearray, asset_id:int):
     print("\tParsing Dialog File")
     try:
-        if(0x1C30 <= asset_id and asset_id <= 0x1C6B):
-            # Tower Of Tragedy
-            pass
-        elif(0x1C30 <= asset_id and asset_id <= 0x1C6B):
-            # Tower Of Tragedy
-            pass
+        # if(0x1C30 <= asset_id and asset_id <= 0x1C6B):
+        #     # Tower Of Tragedy
+        #     pass
+        # elif(0x1C30 <= asset_id and asset_id <= 0x1C6B):
+        #     # Tower Of Tragedy
+        #     pass
         # else:
         dialog:dict = dialog_parsor.parse_from_bytes(file_bytes)
         file_path:str = \
